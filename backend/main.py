@@ -15,7 +15,6 @@ app.add_middleware(
 )
 
 API_URL = "https://csfloat.com/api/v1/listings"
-# DEFAULT_API_KEY = "GJSLeUp4gmX0P2do06TVjfo2IU24rVle"
 
 MAX_RETRIES = 5
 RETRY_BACKOFF = 1.5
