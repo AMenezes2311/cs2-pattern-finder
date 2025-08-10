@@ -1,4 +1,5 @@
 CS2 Pattern Finder
+
 ⚠️ Important Notice
 This project is provided as-is and must not be modified, altered, or redistributed without explicit written permission from the original author(s).
 
