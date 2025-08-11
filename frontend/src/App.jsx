@@ -324,14 +324,59 @@ function App() {
                       <strong>Price:</strong>{" "}
                       <span>{(item.price / 100).toFixed(2)} USD</span>
                     </p>
-                    <a
-                      href={"https://csfloat.com/item/" + item.id}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-block mt-2 text-indigo-400 underline hover:text-indigo-600"
-                    >
-                      View skin on CSFloat
-                    </a>
+                    <p>
+                      <strong>Overpay:</strong>{" "}
+                      <span>
+                        {(
+                          (item.price - item.reference.base_price) /
+                          100
+                        ).toFixed(2)}{" "}
+                        USD
+                      </span>
+                    </p>
+                    <p>
+                      <a
+                        href={"https://csfloat.com/item/" + item.id}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-block mt-2 text-indigo-400 underline hover:text-indigo-600"
+                      >
+                        View skin on CSFloat
+                      </a>
+                    </p>
+                    <p>
+                      <a
+                        href={item.item.inspect_link}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-block mt-2 text-indigo-400 underline hover:text-indigo-600"
+                      >
+                        Inspect in game
+                      </a>
+                    </p>
+                    {/* <p>
+                      <a
+                        href={
+                          "https://s.csfloat.com/m/" +
+                          item.item.cs2_screenshot_id +
+                          "/playside.png"
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-block mt-2 text-indigo-400 underline hover:text-indigo-600"
+                      >
+                        Screenshot
+                      </a>
+                    </p> */}
+                    <p>
+                      <img
+                        src={
+                          "https://s.csfloat.com/m/" +
+                          item.item.cs2_screenshot_id +
+                          "/playside.png"
+                        }
+                      />
+                    </p>
                   </div>
                 ))}
               </div>
