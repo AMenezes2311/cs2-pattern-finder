@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { API_BASE_URL } from "./config";
+import "./App.css";
 
 const knives = {
   "Bayonet Knife": 500,
@@ -19,7 +20,7 @@ const knives = {
 
 const finishes = {
   "Doppler (Phase 1)": 418,
-  "Doppler (Phase 2)": 618,
+  "Doppler (Phase 2)": 419,
   "Doppler (Phase 3)": 420,
   "Doppler (Phase 4)": 421,
   "Doppler (Ruby)": 415,
@@ -48,6 +49,7 @@ function App() {
   const [error, setError] = useState(null);
   const [noResults, setNoResults] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [flippedItems, setFlippedItems] = useState(new Set());
 
   // New modal states
   const [modalStep, setModalStep] = useState(1);
@@ -69,6 +71,18 @@ function App() {
     // You can also store/use the API key here if needed
   };
 
+  const toggleFlip = (itemId) => {
+    setFlippedItems(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(itemId)) {
+        newSet.delete(itemId);
+      } else {
+        newSet.add(itemId);
+      }
+      return newSet;
+    });
+  };
+
   const fetchPatterns = async () => {
     if (!knife || !finish || !tier) {
       setError("Please select all fields before searching.");
@@ -80,6 +94,7 @@ function App() {
     setError(null);
     setNoResults(false);
     setPatterns([]);
+    setFlippedItems(new Set()); // Reset flip states when new search
 
     try {
       const maxFloat = 0.07; // Same as backend default
@@ -173,9 +188,8 @@ function App() {
             <input
               type="text"
               placeholder="Enter your API key here"
-              className={`w-full p-3 mb-2 rounded-md bg-gray-700 text-gray-100 border ${
-                apiKeyError ? "border-red-500" : "border-gray-600"
-              } focus:outline-none focus:ring-2 focus:ring-indigo-500`}
+              className={`w-full p-3 mb-2 rounded-md bg-gray-700 text-gray-100 border ${apiKeyError ? "border-red-500" : "border-gray-600"
+                } focus:outline-none focus:ring-2 focus:ring-indigo-500`}
               value={userApiKey}
               onChange={(e) => {
                 setUserApiKey(e.target.value);
@@ -327,11 +341,7 @@ function App() {
                     <p>
                       <strong>Overpay:</strong>{" "}
                       <span>
-                        {(
-                          (item.price - item.reference.base_price) /
-                          100
-                        ).toFixed(2)}{" "}
-                        USD
+                        {item.price - item.reference.base_price > 0 ? `${((item.price - item.reference.base_price) / 100).toFixed(2)} USD` : 'Market price'}
                       </span>
                     </p>
                     <p>
@@ -354,29 +364,59 @@ function App() {
                         Inspect in game
                       </a>
                     </p>
-                    {/* <p>
-                      <a
-                        href={
-                          "https://s.csfloat.com/m/" +
-                          item.item.cs2_screenshot_id +
-                          "/playside.png"
-                        }
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-block mt-2 text-indigo-400 underline hover:text-indigo-600"
+                    <div className="image-section">
+                      <div className="flip-container">
+                        <div className={`flip-card ${flippedItems.has(item.id) ? 'flipped' : ''}`}>
+                          {/* Front side (playside) */}
+                          <div className="flip-card-front">
+                            <img
+                              src={
+                                "https://s.csfloat.com/m/" +
+                                item.item.cs2_screenshot_id +
+                                "/playside.png"
+                              }
+                              alt="Playside"
+                              className="flip-image"
+                            />
+                          </div>
+
+                          {/* Back side (backside) */}
+                          <div className="flip-card-back">
+                            <img
+                              src={
+                                "https://s.csfloat.com/m/" +
+                                item.item.cs2_screenshot_id +
+                                "/backside.png"
+                              }
+                              alt="Backside"
+                              className="flip-image"
+                            />
+                          </div>
+                        </div>
+                        {/* Invisible placeholder to maintain height */}
+                        <img
+                          src={
+                            "https://s.csfloat.com/m/" +
+                            item.item.cs2_screenshot_id +
+                            "/playside.png"
+                          }
+                          alt=""
+                          className="flip-placeholder"
+                        />
+                        {/* Label showing current side */}
+                        <p className="side-label">
+                          {flippedItems.has(item.id) ? "Backside" : "Frontside"}
+                        </p>
+                      </div>
+
+                      {/* Button to toggle flip */}
+                      <button
+                        onClick={() => toggleFlip(item.id)}
+                        className="flip-button"
                       >
-                        Screenshot
-                      </a>
-                    </p> */}
-                    <p>
-                      <img
-                        src={
-                          "https://s.csfloat.com/m/" +
-                          item.item.cs2_screenshot_id +
-                          "/playside.png"
-                        }
-                      />
-                    </p>
+                        🔄 Flip
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
