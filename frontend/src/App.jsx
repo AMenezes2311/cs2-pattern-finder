@@ -358,7 +358,7 @@ function App() {
                           </p>
                           <p>
                             <span className="cs2-text-primary font-semibold">Description:</span>{" "}
-                            <span className="cs2-text-secondary">{item.description}</span>
+                            <span className="cs2-text-secondary">{item.description || "No description available"}</span>
                           </p>
                           <p>
                             <span className="cs2-text-primary font-semibold">Float:</span>{" "}
