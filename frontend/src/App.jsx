@@ -9,7 +9,7 @@ const knives = {
   "Butterfly Knife": 515,
   "Flip Knife": 505,
   "Gut Knife": 506,
-  "Hunutsman Knife": 509,
+  "Huntsman Knife": 509,
   Karambit: 507,
   "M9 Bayonet": 508,
   "Nomad Knife": 521,
@@ -131,26 +131,26 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-gray-100 p-6 flex flex-col items-center">
+    <div className="App">
       {/* Modal Step 1 */}
       {modalStep === 1 && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-70 z-50">
-          <div className="bg-gray-800 rounded-lg p-8 max-w-md w-full text-center shadow-lg">
-            <h2 className="text-2xl font-bold mb-4 text-indigo-400">
+        <div className="fixed inset-0 flex items-center justify-center cs2-modal z-50">
+          <div className="cs2-modal-content p-8 max-w-md w-full text-center">
+            <h2 className="cs2-modal-title text-2xl mb-4">
               Welcome to CS2 Pattern Finder!
             </h2>
-            <p className="mb-4 text-gray-300">
+            <p className="cs2-text-secondary mb-4">
               Select a knife, finish, and tier to find available pattern seeds
               with listings.
             </p>
-            <p className="mb-6 text-yellow-400 font-semibold">
+            <p className="mb-6 cs2-text-accent font-semibold">
               Please note: CSFloat has strict limits on API usage. Be mindful
               not to make too many requests in a short period. If you get timed
               out, simply wait a moment before trying again.
             </p>
             <button
               onClick={() => setModalStep(2)}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded"
+              className="cs2-button"
             >
               Next
             </button>
@@ -160,23 +160,23 @@ function App() {
 
       {/* Modal Step 2: API key input */}
       {modalStep === 2 && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-70 z-50">
-          <div className="bg-gray-800 rounded-lg p-8 max-w-md w-full text-center shadow-lg">
-            <h2 className="text-2xl font-bold mb-4 text-indigo-400">
+        <div className="fixed inset-0 flex items-center justify-center cs2-modal z-50">
+          <div className="cs2-modal-content p-8 max-w-md w-full text-center">
+            <h2 className="cs2-modal-title text-2xl mb-4">
               Add Your API Key
             </h2>
-            <p className="mb-4 text-gray-300 text-left">
+            <p className="mb-4 cs2-text-secondary text-left">
               Enter your CSFloat API key below. This key will only be used to
               make authorized requests.
             </p>
-            <ol className="text-gray-300 text-left list-decimal list-inside mb-6 space-y-2 max-h-96 overflow-auto">
+            <ol className="cs2-text-secondary text-left list-decimal list-inside mb-6 space-y-2 max-h-96 overflow-auto">
               <li>
                 Go to the{" "}
                 <a
                   href="https://csfloat.com/profile"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-indigo-400 underline"
+                  className="cs2-link"
                 >
                   CSFloat developers page
                 </a>{" "}
@@ -188,8 +188,7 @@ function App() {
             <input
               type="text"
               placeholder="Enter your API key here"
-              className={`w-full p-3 mb-2 rounded-md bg-gray-700 text-gray-100 border ${apiKeyError ? "border-red-500" : "border-gray-600"
-                } focus:outline-none focus:ring-2 focus:ring-indigo-500`}
+              className={`w-full p-3 mb-2 rounded-md cs2-select ${apiKeyError ? "border-red-500" : ""}`}
               value={userApiKey}
               onChange={(e) => {
                 setUserApiKey(e.target.value);
@@ -203,7 +202,7 @@ function App() {
             )}
             <button
               onClick={handleCloseApiKeyModal}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded"
+              className="cs2-button"
             >
               Continue
             </button>
@@ -212,216 +211,254 @@ function App() {
       )}
 
       {/* Main UI */}
-      <div className="max-w-3xl w-full">
-        <h1 className="text-4xl font-extrabold mb-6 text-indigo-400 drop-shadow-lg">
-          CS2 Pattern Finder
-        </h1>
-
-        <div className="bg-gray-800 rounded-lg p-6 shadow-lg space-y-4">
-          <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
-            <select
-              value={knife}
-              onChange={(e) => setKnife(e.target.value)}
-              className="flex-1 bg-gray-700 text-gray-400 p-3 rounded-md border border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-              <option value="" disabled hidden>
-                Knife type
-              </option>
-              {Object.keys(knives).map((k) => (
-                <option key={k} value={k} className="bg-gray-700 text-gray-200">
-                  {k}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={finish}
-              onChange={(e) => setFinish(e.target.value)}
-              className="flex-1 bg-gray-700 text-gray-400 p-3 rounded-md border border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-              <option value="" disabled hidden>
-                Finish
-              </option>
-              {Object.keys(finishes).map((f) => (
-                <option key={f} value={f} className="bg-gray-700 text-gray-200">
-                  {f}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={tier}
-              onChange={(e) => setTier(e.target.value)}
-              className="flex-1 bg-gray-700 text-gray-400 p-3 rounded-md border border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-              <option value="" disabled hidden>
-                Tier
-              </option>
-              {tiers.map(({ label, value }) => (
-                <option
-                  key={value}
-                  value={value}
-                  className="bg-gray-700 text-gray-200"
-                >
-                  {label}
-                </option>
-              ))}
-            </select>
+      <div className="min-h-screen p-6 flex flex-col items-center">
+        <div className="max-w-4xl w-full">
+          {/* Enhanced Header */}
+          <div className="cs2-header fade-in">
+            <div className="flex items-center justify-center gap-4 mb-4">
+              <img
+                src="/chewie.png"
+                alt="Chewie the Hamster"
+                className="w-16 h-16 pixelated"
+              />
+              <h1>CS2 Pattern Finder</h1>
+            </div>
+            <p className="cs2-text-secondary text-lg mt-2">
+              Discover rare knife patterns with real-time CSFloat listings
+            </p>
           </div>
 
-          <button
-            onClick={fetchPatterns}
-            disabled={loading}
-            className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-semibold py-3 px-6 rounded-md transition-colors"
-          >
-            {loading ? "Loading…" : "Find Available Patterns"}
-          </button>
-
-          {error && (
-            <p className="text-red-500 font-semibold mt-2 text-center">
-              {error}
-            </p>
-          )}
-        </div>
-
-        <div className="mt-8 space-y-8">
-          {noResults && (
-            <p className="text-yellow-400 font-semibold text-center text-lg">
-              Sorry, this knife/finish/tier combination does not exist.
-            </p>
-          )}
-
-          {!loading && hasSearched && !noResults && patterns.length === 0 && (
-            <p className="text-gray-400 text-center">
-              Combination missing in database.
-            </p>
-          )}
-
-          {patterns.map((pattern) => (
-            <div
-              key={pattern.seed}
-              className="bg-gray-800 rounded-lg p-6 shadow-md border border-gray-700"
-            >
-              <h2 className="text-xl font-semibold text-indigo-300 mb-3">
-                Pattern Seed: {pattern.seed}
-              </h2>
-              <a
-                href={pattern.queryUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-indigo-400 underline hover:text-indigo-600"
+          {/* Enhanced Search Form */}
+          <div className="cs2-card p-8 slide-up">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              <select
+                value={knife}
+                onChange={(e) => setKnife(e.target.value)}
+                className="cs2-select p-4"
               >
-                View pattern on CSFloat
-              </a>
+                <option value="" disabled hidden>
+                  🗡️ Knife type
+                </option>
+                {Object.keys(knives).map((k) => (
+                  <option key={k} value={k}>
+                    {k}
+                  </option>
+                ))}
+              </select>
 
-              <div className="mt-4 space-y-4">
-                {pattern.listings.map((item) => (
-                  <div
-                    key={item.id}
-                    className="bg-gray-700 p-4 rounded-md border border-gray-600"
+              <select
+                value={finish}
+                onChange={(e) => setFinish(e.target.value)}
+                className="cs2-select p-4"
+              >
+                <option value="" disabled hidden>
+                  ✨ Finish
+                </option>
+                {Object.keys(finishes).map((f) => (
+                  <option key={f} value={f}>
+                    {f}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={tier}
+                onChange={(e) => setTier(e.target.value)}
+                className="cs2-select p-4"
+              >
+                <option value="" disabled hidden>
+                  🏆 Tier
+                </option>
+                {tiers.map(({ label, value }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button
+              onClick={fetchPatterns}
+              disabled={loading}
+              className="cs2-button w-full md:w-auto flex items-center gap-2"
+            >
+              {loading ? (
+                <span className="cs2-loading">Searching Patterns...</span>
+              ) : (
+                <>
+                  <img
+                    src="/chewie_search.png"
+                    alt="Chewie Searching"
+                    className="w-12 h-12 pixelated"
+                  />
+                  Find Patterns
+                </>
+              )}
+            </button>
+
+            {error && (
+              <div className="cs2-error mt-4">
+                {error}
+              </div>
+            )}
+          </div>
+
+          {/* Enhanced Results Section */}
+          <div className="mt-8 space-y-6">
+            {noResults && (
+              <div className="cs2-card p-8 text-center">
+                <p className="cs2-text-accent text-xl font-semibold">
+                  ⚠️ No patterns found for this combination
+                </p>
+                <p className="cs2-text-secondary mt-2">
+                  This knife/finish/tier combination does not exist in our database.
+                </p>
+              </div>
+            )}
+
+            {!loading && hasSearched && !noResults && patterns.length === 0 && (
+              <div className="cs2-card p-8 text-center">
+                <p className="cs2-text-secondary">
+                  Combination missing in database.
+                </p>
+              </div>
+            )}
+
+            {patterns.map((pattern, index) => (
+              <div
+                key={pattern.seed}
+                className="cs2-card fade-in"
+                style={{ animationDelay: `${index * 0.1}s` }}
+              >
+                <div className="cs2-card-header">
+                  <h2 className="cs2-card-title">
+                    🎯 Pattern Seed: {pattern.seed}
+                  </h2>
+                  <a
+                    href={pattern.queryUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="cs2-link inline-block mt-2"
                   >
-                    <p>
-                      <strong>Name:</strong>{" "}
-                      <span className="text-indigo-200">
-                        {item.item.market_hash_name}
-                      </span>
-                    </p>
-                    <p>
-                      <strong>Description:</strong>{" "}
-                      <span className="text-gray-300">{item.description}</span>
-                    </p>
-                    <p>
-                      <strong>Float:</strong>{" "}
-                      <span>{item.item.float_value.toFixed(6)}</span>
-                    </p>
-                    <p>
-                      <strong>Price:</strong>{" "}
-                      <span>{(item.price / 100).toFixed(2)} USD</span>
-                    </p>
-                    <p>
-                      <strong>Overpay:</strong>{" "}
-                      <span>
-                        {item.price - item.reference.base_price > 0 ? `${((item.price - item.reference.base_price) / 100).toFixed(2)} USD` : 'Market price'}
-                      </span>
-                    </p>
-                    <p>
-                      <a
-                        href={"https://csfloat.com/item/" + item.id}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-block mt-2 text-indigo-400 underline hover:text-indigo-600"
-                      >
-                        View skin on CSFloat
-                      </a>
-                    </p>
-                    <p>
-                      <a
-                        href={item.item.inspect_link}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-block mt-2 text-indigo-400 underline hover:text-indigo-600"
-                      >
-                        Inspect in game
-                      </a>
-                    </p>
-                    <div className="image-section">
-                      <div className="flip-container">
-                        <div className={`flip-card ${flippedItems.has(item.id) ? 'flipped' : ''}`}>
-                          {/* Front side (playside) */}
-                          <div className="flip-card-front">
-                            <img
-                              src={
-                                "https://s.csfloat.com/m/" +
-                                item.item.cs2_screenshot_id +
-                                "/playside.png"
-                              }
-                              alt="Playside"
-                              className="flip-image"
-                            />
-                          </div>
+                    🔗 View pattern on CSFloat
+                  </a>
+                </div>
 
-                          {/* Back side (backside) */}
-                          <div className="flip-card-back">
-                            <img
-                              src={
-                                "https://s.csfloat.com/m/" +
-                                item.item.cs2_screenshot_id +
-                                "/backside.png"
-                              }
-                              alt="Backside"
-                              className="flip-image"
-                            />
+                <div className="p-6 space-y-4">
+                  {pattern.listings.map((item) => (
+                    <div
+                      key={item.id}
+                      className="cs2-listing-card"
+                    >
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                        <div className="space-y-2">
+                          <p>
+                            <span className="cs2-text-primary font-semibold">Name:</span>{" "}
+                            <span className="cs2-text-accent">{item.item.market_hash_name}</span>
+                          </p>
+                          <p>
+                            <span className="cs2-text-primary font-semibold">Description:</span>{" "}
+                            <span className="cs2-text-secondary">{item.description}</span>
+                          </p>
+                          <p>
+                            <span className="cs2-text-primary font-semibold">Float:</span>{" "}
+                            <span className="cs2-text-secondary">{item.item.float_value.toFixed(6)}</span>
+                          </p>
+                        </div>
+                        <div className="space-y-2">
+                          <p>
+                            <span className="cs2-text-primary font-semibold">Price:</span>{" "}
+                            <span className="cs2-text-price">${(item.price / 100).toFixed(2)} USD</span>
+                          </p>
+                          <p>
+                            <span className="cs2-text-primary font-semibold">Overpay:</span>{" "}
+                            <span className="cs2-text-overpay">
+                              {item.price - item.reference.base_price > 0
+                                ? `$${((item.price - item.reference.base_price) / 100).toFixed(2)} USD`
+                                : 'Market price'}
+                            </span>
+                          </p>
+                          <div className="flex flex-col sm:flex-row gap-2 mt-4">
+                            <a
+                              href={"https://csfloat.com/item/" + item.id}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="cs2-link text-sm"
+                            >
+                              🛒 View on CSFloat
+                            </a>
+                            <a
+                              href={item.item.inspect_link}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="cs2-link text-sm"
+                            >
+                              🎮 Inspect in Game
+                            </a>
                           </div>
                         </div>
-                        {/* Invisible placeholder to maintain height */}
-                        <img
-                          src={
-                            "https://s.csfloat.com/m/" +
-                            item.item.cs2_screenshot_id +
-                            "/playside.png"
-                          }
-                          alt=""
-                          className="flip-placeholder"
-                        />
-                        {/* Label showing current side */}
-                        <p className="side-label">
-                          {flippedItems.has(item.id) ? "Backside" : "Frontside"}
-                        </p>
                       </div>
 
-                      {/* Button to toggle flip */}
-                      <button
-                        onClick={() => toggleFlip(item.id)}
-                        className="flip-button"
-                      >
-                        🔄 Flip
-                      </button>
+                      {/* Preserved Image Display Section */}
+                      <div className="image-section">
+                        <div className="flip-container">
+                          <div className={`flip-card ${flippedItems.has(item.id) ? 'flipped' : ''}`}>
+                            {/* Front side (playside) */}
+                            <div className="flip-card-front">
+                              <img
+                                src={
+                                  "https://s.csfloat.com/m/" +
+                                  item.item.cs2_screenshot_id +
+                                  "/playside.png"
+                                }
+                                alt="Playside"
+                                className="flip-image"
+                              />
+                            </div>
+
+                            {/* Back side (backside) */}
+                            <div className="flip-card-back">
+                              <img
+                                src={
+                                  "https://s.csfloat.com/m/" +
+                                  item.item.cs2_screenshot_id +
+                                  "/backside.png"
+                                }
+                                alt="Backside"
+                                className="flip-image"
+                              />
+                            </div>
+                          </div>
+                          {/* Invisible placeholder to maintain height */}
+                          <img
+                            src={
+                              "https://s.csfloat.com/m/" +
+                              item.item.cs2_screenshot_id +
+                              "/playside.png"
+                            }
+                            alt=""
+                            className="flip-placeholder"
+                          />
+                          {/* Label showing current side */}
+                          <p className="side-label">
+                            {flippedItems.has(item.id) ? "Backside" : "Frontside"}
+                          </p>
+                        </div>
+
+                        {/* Button to toggle flip */}
+                        <button
+                          onClick={() => toggleFlip(item.id)}
+                          className="flip-button"
+                        >
+                          🔄 Flip
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </div>
