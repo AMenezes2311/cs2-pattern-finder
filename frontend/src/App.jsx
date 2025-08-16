@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { API_BASE_URL } from "./config";
+import { NEXT_PUBLIC_API_URL } from "./config";
 import "./App.css";
 
 const knives = {
@@ -72,7 +72,7 @@ function App() {
   };
 
   const toggleFlip = (itemId) => {
-    setFlippedItems(prev => {
+    setFlippedItems((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(itemId)) {
         newSet.delete(itemId);
@@ -100,7 +100,7 @@ function App() {
       const maxFloat = 0.07; // Same as backend default
 
       const { data } = await axios.get(
-        `${API_BASE_URL}/generate-available-patterns`,
+        `${NEXT_PUBLIC_API_URL}/generate-available-patterns`,
         {
           params: {
             def_index: knives[knife],
@@ -148,10 +148,7 @@ function App() {
               not to make too many requests in a short period. If you get timed
               out, simply wait a moment before trying again.
             </p>
-            <button
-              onClick={() => setModalStep(2)}
-              className="cs2-button"
-            >
+            <button onClick={() => setModalStep(2)} className="cs2-button">
               Next
             </button>
           </div>
@@ -162,9 +159,7 @@ function App() {
       {modalStep === 2 && (
         <div className="fixed inset-0 flex items-center justify-center cs2-modal z-50">
           <div className="cs2-modal-content p-8 max-w-md w-full text-center">
-            <h2 className="cs2-modal-title text-2xl mb-4">
-              Add Your API Key
-            </h2>
+            <h2 className="cs2-modal-title text-2xl mb-4">Add Your API Key</h2>
             <p className="mb-4 cs2-text-secondary text-left">
               Enter your CSFloat API key below. This key will only be used to
               make authorized requests.
@@ -188,7 +183,9 @@ function App() {
             <input
               type="text"
               placeholder="Enter your API key here"
-              className={`w-full p-3 mb-2 rounded-md cs2-select ${apiKeyError ? "border-red-500" : ""}`}
+              className={`w-full p-3 mb-2 rounded-md cs2-select ${
+                apiKeyError ? "border-red-500" : ""
+              }`}
               value={userApiKey}
               onChange={(e) => {
                 setUserApiKey(e.target.value);
@@ -200,10 +197,7 @@ function App() {
             {apiKeyError && (
               <p className="text-red-500 text-sm mb-4">{apiKeyError}</p>
             )}
-            <button
-              onClick={handleCloseApiKeyModal}
-              className="cs2-button"
-            >
+            <button onClick={handleCloseApiKeyModal} className="cs2-button">
               Continue
             </button>
           </div>
@@ -296,11 +290,7 @@ function App() {
               )}
             </button>
 
-            {error && (
-              <div className="cs2-error mt-4">
-                {error}
-              </div>
-            )}
+            {error && <div className="cs2-error mt-4">{error}</div>}
           </div>
 
           {/* Enhanced Results Section */}
@@ -311,7 +301,8 @@ function App() {
                   ⚠️ No patterns found for this combination
                 </p>
                 <p className="cs2-text-secondary mt-2">
-                  This knife/finish/tier combination does not exist in our database.
+                  This knife/finish/tier combination does not exist in our
+                  database.
                 </p>
               </div>
             )}
@@ -346,36 +337,54 @@ function App() {
 
                 <div className="p-6 space-y-4">
                   {pattern.listings.map((item) => (
-                    <div
-                      key={item.id}
-                      className="cs2-listing-card"
-                    >
+                    <div key={item.id} className="cs2-listing-card">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
                         <div className="space-y-2">
                           <p>
-                            <span className="cs2-text-primary font-semibold">Name:</span>{" "}
-                            <span className="cs2-text-accent">{item.item.market_hash_name}</span>
+                            <span className="cs2-text-primary font-semibold">
+                              Name:
+                            </span>{" "}
+                            <span className="cs2-text-accent">
+                              {item.item.market_hash_name}
+                            </span>
                           </p>
                           <p>
-                            <span className="cs2-text-primary font-semibold">Description:</span>{" "}
-                            <span className="cs2-text-secondary">{item.description || "No description available"}</span>
+                            <span className="cs2-text-primary font-semibold">
+                              Description:
+                            </span>{" "}
+                            <span className="cs2-text-secondary">
+                              {item.description || "No description available"}
+                            </span>
                           </p>
                           <p>
-                            <span className="cs2-text-primary font-semibold">Float:</span>{" "}
-                            <span className="cs2-text-secondary">{item.item.float_value.toFixed(6)}</span>
+                            <span className="cs2-text-primary font-semibold">
+                              Float:
+                            </span>{" "}
+                            <span className="cs2-text-secondary">
+                              {item.item.float_value.toFixed(6)}
+                            </span>
                           </p>
                         </div>
                         <div className="space-y-2">
                           <p>
-                            <span className="cs2-text-primary font-semibold">Price:</span>{" "}
-                            <span className="cs2-text-price">${(item.price / 100).toFixed(2)} USD</span>
+                            <span className="cs2-text-primary font-semibold">
+                              Price:
+                            </span>{" "}
+                            <span className="cs2-text-price">
+                              ${(item.price / 100).toFixed(2)} USD
+                            </span>
                           </p>
                           <p>
-                            <span className="cs2-text-primary font-semibold">Overpay:</span>{" "}
+                            <span className="cs2-text-primary font-semibold">
+                              Overpay:
+                            </span>{" "}
                             <span className="cs2-text-overpay">
                               {item.price - item.reference.base_price > 0
-                                ? `$${((item.price - item.reference.base_price) / 100).toFixed(2)} USD`
-                                : 'Market price'}
+                                ? `$${(
+                                    (item.price - item.reference.base_price) /
+                                    100
+                                  ).toFixed(2)} USD`
+                                : "Market price"}
                             </span>
                           </p>
                           <div className="flex flex-col sm:flex-row gap-2 mt-4">
@@ -402,7 +411,11 @@ function App() {
                       {/* Preserved Image Display Section */}
                       <div className="image-section">
                         <div className="flip-container">
-                          <div className={`flip-card ${flippedItems.has(item.id) ? 'flipped' : ''}`}>
+                          <div
+                            className={`flip-card ${
+                              flippedItems.has(item.id) ? "flipped" : ""
+                            }`}
+                          >
                             {/* Front side (playside) */}
                             <div className="flip-card-front">
                               <img
@@ -441,7 +454,9 @@ function App() {
                           />
                           {/* Label showing current side */}
                           <p className="side-label">
-                            {flippedItems.has(item.id) ? "Backside" : "Frontside"}
+                            {flippedItems.has(item.id)
+                              ? "Backside"
+                              : "Frontside"}
                           </p>
                         </div>
 
