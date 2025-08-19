@@ -3,36 +3,6 @@ import axios from "axios";
 import { NEXT_PUBLIC_API_URL } from "./config";
 import "./App.css";
 
-const knives = {
-  "Bayonet Knife": 500,
-  "Bowie Knife": 514,
-  "Butterfly Knife": 515,
-  "Flip Knife": 505,
-  "Gut Knife": 506,
-  "Huntsman Knife": 509,
-  Karambit: 507,
-  "M9 Bayonet": 508,
-  "Nomad Knife": 521,
-  "Shadow Daggers": 516,
-  "Stiletto Knife": 522,
-  "Talon Knife": 523,
-};
-
-const finishes = {
-  "Doppler (Phase 1)": 418,
-  "Doppler (Phase 2)": 419,
-  "Doppler (Phase 3)": 420,
-  "Doppler (Phase 4)": 421,
-  "Doppler (Ruby)": 415,
-  "Doppler (Black Pearl)": 617,
-  "Doppler (Sapphire)": 619,
-  "Gamma Doppler (Emerald)": 568,
-  "Gamma Doppler (Phase 1)": 569,
-  "Gamma Doppler (Phase 2)": 570,
-  "Gamma Doppler (Phase 3)": 571,
-  "Gamma Doppler (Phase 4)": 572,
-};
-
 const tiers = [
   { label: "Tier 1", value: "tier1" },
   { label: "Tier 2", value: "tier2" },
@@ -56,10 +26,76 @@ function App() {
   const [userApiKey, setUserApiKey] = useState("");
   const [apiKeyError, setApiKeyError] = useState("");
 
+  // New filtering states
+  const [availableOptions, setAvailableOptions] = useState(null);
+  const [availableFinishes, setAvailableFinishes] = useState([]);
+  const [availableTiers, setAvailableTiers] = useState([]);
+
   useEffect(() => {
     // Show modal step 1 on load
     setModalStep(1);
+
+    // Fetch available options
+    fetchAvailableOptions();
   }, []);
+
+  const fetchAvailableOptions = async () => {
+    try {
+      const response = await axios.get(
+        `${NEXT_PUBLIC_API_URL}/available-options`
+      );
+      setAvailableOptions(response.data);
+    } catch (error) {
+      console.error("Failed to fetch available options:", error);
+    }
+  };
+
+  // Update available finishes when knife changes
+  useEffect(() => {
+    if (availableOptions && knife) {
+      const finishesForKnife = availableOptions.finishes_by_knife[knife] || [];
+      setAvailableFinishes(finishesForKnife);
+
+      // Reset finish and tier if current selection is no longer valid
+      if (!finishesForKnife.includes(finish)) {
+        setFinish("");
+        setTier("");
+      }
+    } else {
+      setAvailableFinishes([]);
+      setFinish("");
+      setTier("");
+    }
+  }, [knife, availableOptions, finish]);
+
+  // Update available tiers when knife or finish changes
+  useEffect(() => {
+    if (availableOptions && knife && finish) {
+      const key = `${knife}_${finish}`;
+      const combinationData = availableOptions.tiers_by_combination[key];
+
+      if (combinationData) {
+        const tiersForCombination = combinationData.available_tiers.map(
+          (tierKey) => {
+            const tierObj = tiers.find((t) => t.value === tierKey);
+            return tierObj || { label: tierKey, value: tierKey };
+          }
+        );
+        setAvailableTiers(tiersForCombination);
+
+        // Reset tier if current selection is no longer valid
+        if (!combinationData.available_tiers.includes(tier)) {
+          setTier("");
+        }
+      } else {
+        setAvailableTiers([]);
+        setTier("");
+      }
+    } else {
+      setAvailableTiers([]);
+      setTier("");
+    }
+  }, [knife, finish, availableOptions, tier]);
 
   const handleCloseApiKeyModal = () => {
     if (!userApiKey.trim()) {
@@ -99,12 +135,30 @@ function App() {
     try {
       const maxFloat = 0.07; // Same as backend default
 
+      // Get the def_index and paint_index for this combination
+      if (!availableOptions) {
+        setError("Available options not loaded. Please refresh the page.");
+        setLoading(false);
+        return;
+      }
+
+      const key = `${knife}_${finish}`;
+      const combinationData = availableOptions.tiers_by_combination[key];
+
+      if (!combinationData) {
+        setError("Invalid knife/finish combination.");
+        setLoading(false);
+        return;
+      }
+
+      const paintIndex = combinationData.api_paint_index;
+
       const { data } = await axios.get(
         `${NEXT_PUBLIC_API_URL}/generate-available-patterns`,
         {
           params: {
-            def_index: knives[knife],
-            paint_index: finishes[finish],
+            def_index: combinationData.def_index,
+            paint_index: paintIndex,
             tier,
             max_float: maxFloat,
             api_key: userApiKey.trim(), // pass user key directly
@@ -225,55 +279,80 @@ function App() {
           {/* Enhanced Search Form */}
           <div className="cs2-card p-8 slide-up">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <select
-                value={knife}
-                onChange={(e) => setKnife(e.target.value)}
-                className="cs2-select p-4"
-              >
-                <option value="" disabled hidden>
-                  🗡️ Knife type
-                </option>
-                {Object.keys(knives).map((k) => (
-                  <option key={k} value={k}>
-                    {k}
+              <div>
+                <select
+                  value={knife}
+                  onChange={(e) => setKnife(e.target.value)}
+                  className="cs2-select p-4 w-full"
+                >
+                  <option value="" disabled hidden>
+                    🗡️ Knife type
                   </option>
-                ))}
-              </select>
+                  {availableOptions
+                    ? availableOptions.knives.map((k) => (
+                        <option key={k} value={k}>
+                          {k}
+                        </option>
+                      ))
+                    : []}
+                </select>
+                {availableOptions && (
+                  <p className="text-xs text-gray-400 mt-1">
+                    {availableOptions.knives.length} knives available
+                  </p>
+                )}
+              </div>
 
-              <select
-                value={finish}
-                onChange={(e) => setFinish(e.target.value)}
-                className="cs2-select p-4"
-              >
-                <option value="" disabled hidden>
-                  ✨ Finish
-                </option>
-                {Object.keys(finishes).map((f) => (
-                  <option key={f} value={f}>
-                    {f}
+              <div>
+                <select
+                  value={finish}
+                  onChange={(e) => setFinish(e.target.value)}
+                  className="cs2-select p-4 w-full"
+                  disabled={!knife}
+                >
+                  <option value="" disabled hidden>
+                    ✨ Finish
                   </option>
-                ))}
-              </select>
+                  {availableFinishes.map((f) => (
+                    <option key={f} value={f}>
+                      {f}
+                    </option>
+                  ))}
+                </select>
+                {knife && (
+                  <p className="text-xs text-gray-400 mt-1">
+                    {availableFinishes.length} finishes available for {knife}
+                  </p>
+                )}
+              </div>
 
-              <select
-                value={tier}
-                onChange={(e) => setTier(e.target.value)}
-                className="cs2-select p-4"
-              >
-                <option value="" disabled hidden>
-                  🏆 Tier
-                </option>
-                {tiers.map(({ label, value }) => (
-                  <option key={value} value={value}>
-                    {label}
+              <div>
+                <select
+                  value={tier}
+                  onChange={(e) => setTier(e.target.value)}
+                  className="cs2-select p-4 w-full"
+                  disabled={!knife || !finish}
+                >
+                  <option value="" disabled hidden>
+                    🏆 Tier
                   </option>
-                ))}
-              </select>
+                  {availableTiers.map(({ label, value }) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                {knife && finish && (
+                  <p className="text-xs text-gray-400 mt-1">
+                    {availableTiers.length} tiers available for {knife} {finish}
+                  </p>
+                )}
+              </div>
             </div>
 
             <button
               onClick={fetchPatterns}
-              disabled={loading}
+              disabled={loading || !knife || !finish || !tier}
               className="cs2-button w-full md:w-auto flex items-center gap-2"
             >
               {loading ? (

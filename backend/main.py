@@ -2,7 +2,11 @@ from fastapi import FastAPI, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Dict, Any, Optional
 import httpx
-from pattern_data import pattern_tiers
+from pattern_data_improved import (
+    PATTERN_DATA, KnifeType, FinishType, TierType,
+    get_pattern_combination, get_all_knives, get_finishes_for_knife,
+    get_tiers_for_combination, get_seeds_for_tier
+)
 import asyncio
 
 app = FastAPI()
@@ -18,6 +22,68 @@ API_URL = "https://csfloat.com/api/v1/listings"
 
 MAX_RETRIES = 5
 RETRY_BACKOFF = 1.5
+
+# Helper functions to get knife and finish names from enums
+def get_knife_name(knife_type: KnifeType) -> str:
+    """Get the display name for a knife type"""
+    return knife_type.value[1]
+
+def get_finish_name(finish_type: FinishType) -> str:
+    """Get the display name for a finish type"""
+    return finish_type.value[1]
+
+# Special cases where the API uses different paint_index than the pattern data
+# Format: (def_index, pattern_paint_index): api_paint_index
+API_PAINT_INDEX_MAPPING = {
+    (515, 419): 618,  # Butterfly Knife Phase 2
+    # Add more special cases here as needed
+}
+
+def get_api_paint_index(def_index: int, pattern_paint_index: int) -> int:
+    """
+    Get the correct paint_index to use for API calls.
+    Returns the API paint_index if there's a special case, otherwise returns the pattern paint_index.
+    """
+    return API_PAINT_INDEX_MAPPING.get((def_index, pattern_paint_index), pattern_paint_index)
+
+def get_available_options():
+    """
+    Analyze PATTERN_DATA to determine available options for filtering
+    """
+    # Get all available knife/finish combinations
+    available_combinations = {}
+    knife_finish_map = {}
+    
+    for combo in PATTERN_DATA:
+        knife_name = get_knife_name(combo.knife)
+        finish_name = get_finish_name(combo.finish)
+        
+        if knife_name not in available_combinations:
+            available_combinations[knife_name] = []
+        available_combinations[knife_name].append(finish_name)
+        
+        # Store the mapping for reverse lookup
+        key = f"{knife_name}_{finish_name}"
+        api_paint_index = get_api_paint_index(combo.def_index, combo.paint_index)
+        knife_finish_map[key] = {
+            "def_index": combo.def_index,
+            "pattern_paint_index": combo.paint_index,
+            "api_paint_index": api_paint_index,
+            "available_tiers": list(combo.tiers.keys())
+        }
+    
+    return {
+        "knives": list(available_combinations.keys()),
+        "finishes_by_knife": available_combinations,
+        "tiers_by_combination": knife_finish_map
+    }
+
+@app.get("/available-options")
+async def get_available_options_endpoint():
+    """
+    Get available options for filtering dropdowns
+    """
+    return get_available_options()
 
 
 async def fetch_all_listings_for_skin(
@@ -54,7 +120,6 @@ async def fetch_all_listings_for_skin(
                     print(f"Rate limited (429). Retrying in {wait_time:.1f}s...")
                     await asyncio.sleep(wait_time)
                     continue
-                print(def_index, paint_index)
                 response.raise_for_status()
                 data = response.json().get("data", [])
                 print(f"Min price {min_price}: {len(data)} listings found")
@@ -135,16 +200,35 @@ async def generate_available_patterns(
     max_float: float = Query(0.07, ge=0.0, le=1.0, description="Max float value"),
     api_key: Optional[str] = Query(None, description="Optional API key to override default"),
 ) -> Dict[str, List[Dict[str, Any]]]:
-    # Butterfly P2 has different paint_index
-    if def_index == 515 and paint_index == 419:
-        paint_index = 618
-
-    tier_dict = pattern_tiers.get((def_index, paint_index))
-    print(def_index, paint_index)
-    if not tier_dict:
+    # The paint_index parameter can be either the pattern paint_index or the API paint_index
+    # We need to determine which one it is and find the correct pattern combination
+    
+    # First, try to find the combination using the paint_index as pattern paint_index
+    combo = None
+    for pattern_combo in PATTERN_DATA:
+        if pattern_combo.def_index == def_index and pattern_combo.paint_index == paint_index:
+            combo = pattern_combo
+            break
+    
+    # If not found, it might be the API paint_index, so we need to reverse the mapping
+    if not combo:
+        # Check if this is a special case where API paint_index != pattern paint_index
+        for (pattern_def, pattern_paint), api_paint in API_PAINT_INDEX_MAPPING.items():
+            if pattern_def == def_index and api_paint == paint_index:
+                # Found the reverse mapping, now look for the pattern combination
+                for pattern_combo in PATTERN_DATA:
+                    if pattern_combo.def_index == pattern_def and pattern_combo.paint_index == pattern_paint:
+                        combo = pattern_combo
+                        break
+                break
+    
+    if not combo:
         raise HTTPException(status_code=404, detail="No data for this knife/finish combo")
+    
+    # Get the correct API paint_index for API calls
+    api_paint_index = get_api_paint_index(combo.def_index, combo.paint_index)
 
-    seeds = tier_dict.get(tier.lower())
+    seeds = combo.tiers.get(tier.lower())
     if not seeds:
         raise HTTPException(status_code=404, detail=f"No seeds for tier '{tier}'")
 
@@ -154,7 +238,7 @@ async def generate_available_patterns(
     async with httpx.AsyncClient(timeout=30) as client:
         try:
             all_listings = await fetch_all_listings_for_skin(
-                client, def_index, paint_index, max_float, used_api_key
+                client, def_index, api_paint_index, max_float, used_api_key
             )
             print(f"Total listings fetched: {len(all_listings)}")
             
@@ -191,7 +275,7 @@ async def generate_available_patterns(
                     query_url = (
                         f"https://csfloat.com/search?category=1&sort_by=lowest_price&"
                         f"paint_seed={seed}&max_float={max_float}"
-                        f"&def_index={def_index}&paint_index={paint_index}"
+                        f"&def_index={def_index}&paint_index={api_paint_index}"
                     )
                     results.append({
                         "seed": seed,

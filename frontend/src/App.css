@@ -124,6 +124,20 @@ body {
   padding: 12px;
 }
 
+.cs2-select:disabled {
+  background: linear-gradient(145deg, #2a2a2a 0%, #1a1a1a 100%);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--cs2-text-secondary);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.cs2-select:disabled:focus {
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+  transform: none;
+}
+
 /* Enhanced Button Styles */
 .cs2-button {
   background: var(--cs2-gradient);
