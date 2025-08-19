@@ -105,7 +105,7 @@ async def fetch_all_listings_for_skin(
         params = {
             "def_index": def_index,
             "paint_index": paint_index,
-            "max_float": max_float,
+            "max_float": 1,
             "min_price": min_price,
             "category": 1,
             "sort_by": "lowest_price",
@@ -197,7 +197,7 @@ async def generate_available_patterns(
     tier: str = Query(..., description="Pattern tier (e.g. tier1, tier2)"),
     def_index: int = Query(..., ge=0, description="Knife def_index"),
     paint_index: int = Query(..., ge=0, description="Finish paint_index"),
-    max_float: float = Query(1, ge=0.0, le=1.0, description="Max float value"),
+    max_float: float = Query(..., ge=0.0, le=1.0, description="Max float value"),
     api_key: Optional[str] = Query(None, description="Optional API key to override default"),
 ) -> Dict[str, List[Dict[str, Any]]]:
     # The paint_index parameter can be either the pattern paint_index or the API paint_index
